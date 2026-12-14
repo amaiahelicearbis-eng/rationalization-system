@@ -3,9 +3,20 @@ declare(strict_types=1);
 
 require __DIR__ . '/includes/bootstrap.php';
 
+function login_destination(): string {
+    // Open the first process assigned to this user, not the default Cut & Crimp page.
+    $allowed = accessible_processes();
+    $processKey = $allowed ? (string) array_key_first($allowed) : '';
+
+    if ($processKey !== '') {
+        return ratUrl('ModelData.php?process=' . rawurlencode($processKey));
+    }
+
+    return ratUrl('production.php');
+}
+
 if (current_user()) {
-    ratAuthMode('native');
-    header('Location: ' . ratUrl('ModelData.php'));
+    header('Location: ' . login_destination());
     exit;
 }
 
@@ -58,11 +69,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
             'user_process' => (string) ($user['user_process'] ?? ''),
         ];
 
-        ratAuthMode('native');
-
         audit_log('LOGIN', 'user', (int) $user['id'], 'Successful login');
 
-        header('Location: ' . ratUrl('ModelData.php'));
+        header('Location: ' . login_destination());
         exit;
     }
 

@@ -1,5 +1,17 @@
 <?php
 declare(strict_types=1); require __DIR__.'/includes/bootstrap.php'; require_login();
+
+// If no process was specified, use the first process assigned to this user.
+// Do not silently fall back to Cut & Crimp.
+if (!isset($_GET['process']) && !isset($_POST['process'])) {
+    $allowedProcesses = accessible_processes();
+    if ($allowedProcesses) {
+        $firstAllowedProcess = (string) array_key_first($allowedProcesses);
+        header('Location: ' . ratUrl('ModelData.php?process=' . rawurlencode($firstAllowedProcess)));
+        exit;
+    }
+}
+
 $key=process_key();require_process_access($key);$proc=PROCESS_LIST[$key];$notice='';$error='';
 if (isset($_GET['check_source'])) {
     header('Content-Type: application/json; charset=utf-8');
